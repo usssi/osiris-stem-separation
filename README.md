@@ -2,7 +2,7 @@
 
 > Open-source, locally-run, Windows-first stem separation app. Spiritual successor to [Moises](https://moises.ai) — no subscriptions, no cloud, no limits.
 
-**Built by [Joaquín Ussi](https://ussi.dev)**
+**Built by [ussi](https://ussi.dev)**
 
 ---
 
@@ -64,7 +64,15 @@ It's a full desktop app built with Electron + React + Python FastAPI, designed t
 
 ---
 
-## Quick Start (from source)
+## Quick Start
+
+### Option 1: Portable Windows `.exe` (Recommended)
+
+Download **`OSS.exe`** from the [latest GitHub Release](https://github.com/usssi/osiris-stem-separation/releases/latest) and run it directly — no installation required.
+
+> **Prerequisites:** OSS uses your local Python environment for Demucs AI separation. Install **Python 3.10+** (`py` launcher on Windows) and the backend dependencies below before running `OSS.exe`.
+
+### Option 2: From Source
 
 ### Prerequisites
 
@@ -181,5 +189,5 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 <p align="center">
-  Built by <a href="https://ussi.dev">Joaquín Ussi</a>
+  Built by <a href="https://ussi.dev">ussi</a>
 </p>
