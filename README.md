@@ -8,6 +8,28 @@
 
 ![OSS Screenshot](docs/screenshot.png)
 
+## Download & Use (Windows Portable)
+
+👉 **[Download the latest release (`OSS-win-x64.zip`)](https://github.com/usssi/osiris-stem-separation/releases/latest)**
+
+1. **Extract** `OSS-win-x64.zip` anywhere you like.
+2. **Install Python prerequisites** (once per machine — OSS uses your local Python for Demucs AI separation):
+   - Install **Python 3.10+** (with the `py` launcher on Windows).
+   - For NVIDIA CUDA GPU acceleration *(recommended)*:
+     ```bash
+     py -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+     ```
+     *(No NVIDIA GPU? Run `py -m pip install torch torchaudio` for CPU mode.)*
+   - Install Demucs & audio libraries:
+     ```bash
+     py -m pip install demucs librosa soundfile fastapi uvicorn websockets
+     ```
+3. **Run `OSS.exe`** inside the extracted folder.
+   - If Windows SmartScreen warns about an unsigned app, click **More info → Run anyway**.
+   - All projects, separated stems, settings, and the database are saved in a `data/` folder right next to `OSS.exe`. Keep the folder together if you move it.
+
+---
+
 ## What is OSS?
 
 OSS uses Meta's [Demucs](https://github.com/facebookresearch/demucs) AI models to split any song into individual stems — drums, bass, vocals, guitar, piano — entirely on your machine. Everything runs locally: your audio never leaves your computer.
@@ -64,15 +86,9 @@ It's a full desktop app built with Electron + React + Python FastAPI, designed t
 
 ---
 
-## Quick Start
+## Build from Source
 
-### Option 1: Portable Windows `.zip` (Recommended)
-
-Download **`OSS-win-x64.zip`** from the [latest GitHub Release](https://github.com/usssi/osiris-stem-separation/releases/latest), extract it anywhere, and run **`OSS.exe`**. All projects and separated stems are saved in a `data/` folder right next to `OSS.exe`.
-
-> **Prerequisites:** OSS uses your local Python environment for Demucs AI separation. Install **Python 3.10+** (`py` launcher on Windows) and the backend dependencies below before running `OSS.exe`.
-
-### Option 2: From Source
+If you want to develop or build `OSS-win-x64.zip` yourself:
 
 ### Prerequisites
 
@@ -108,11 +124,11 @@ py -m pip install -r backend/requirements.txt
 npm run dev:electron
 ```
 
-### 4. Build portable `.exe`
+### 4. Build portable `.zip`
 
 ```bash
 npm run dist:exe
-# → release/OSS.exe
+# → release/OSS-win-x64.zip
 ```
 
 ---
