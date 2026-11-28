@@ -263,7 +263,7 @@ export default function Sidebar({
                 Delete "{confirmProject.title}"?
               </h3>
               <p className="text-xs mt-1" style={{ color: '#6b6b6b' }}>
-                Choose whether to remove only from the app or also delete its folder in Documents/OSS.
+                Choose whether to remove only from the app or also delete its project folder.
               </p>
             </div>
             <div className="flex flex-col gap-2">

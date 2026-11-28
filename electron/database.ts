@@ -1,8 +1,7 @@
 import initSqlJs, { Database as SqlJsDatabase, SqlValue } from 'sql.js'
 import path from 'path'
-import os from 'os'
 import fs from 'fs'
-import { writeProjectJson } from './storage'
+import { documents, writeProjectJson } from './storage'
 
 let db: SqlJsDatabase | null = null
 let dbFilePath = ''
@@ -44,7 +43,7 @@ export function saveDatabase() {
 }
 
 export async function initDatabase() {
-  const dbDir = path.join(os.homedir(), 'Documents', 'OSS')
+  const dbDir = documents()
   dbFilePath = path.join(dbDir, 'oss.db')
 
   if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true })

@@ -442,7 +442,7 @@ function PendingState({
           Choose separation model
         </p>
         <p className="text-xs mt-1" style={{ color: '#6b6b6b' }}>
-          Source copied to Documents/OSS/projects
+          Source copied to the local project folder
         </p>
       </div>
 

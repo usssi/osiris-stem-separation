@@ -66,9 +66,9 @@ It's a full desktop app built with Electron + React + Python FastAPI, designed t
 
 ## Quick Start
 
-### Option 1: Portable Windows `.exe` (Recommended)
+### Option 1: Portable Windows `.zip` (Recommended)
 
-Download **`OSS.exe`** from the [latest GitHub Release](https://github.com/usssi/osiris-stem-separation/releases/latest) and run it directly — no installation required.
+Download **`OSS-win-x64.zip`** from the [latest GitHub Release](https://github.com/usssi/osiris-stem-separation/releases/latest), extract it anywhere, and run **`OSS.exe`**. All projects and separated stems are saved in a `data/` folder right next to `OSS.exe`.
 
 > **Prerequisites:** OSS uses your local Python environment for Demucs AI separation. Install **Python 3.10+** (`py` launcher on Windows) and the backend dependencies below before running `OSS.exe`.
 
@@ -126,7 +126,7 @@ OSS/
 │   ├── preload.ts      ← Context-isolated bridge to renderer
 │   ├── python.ts       ← Python FastAPI sidecar spawn/kill
 │   ├── database.ts     ← SQLite persistence (sql.js)
-│   └── storage.ts      ← ~/Documents/OSS/ folder + stem export logic
+│   └── storage.ts      ← Portable data/ folder + stem export logic
 ├── src/                ← React + TypeScript UI
 │   ├── App.tsx         ← Root — project state, separation queue, drag/drop
 │   ├── types.ts        ← Shared types + constants
@@ -154,21 +154,22 @@ OSS/
 
 ## Data Location
 
-All projects and settings live in `~/Documents/OSS/` — nothing is written to the app directory:
+In packaged builds, all projects, stems, settings, and the database live in a `data/` folder right next to `OSS.exe` (in development mode, `~/Documents/OSS/` is used):
 
 ```
-~/Documents/OSS/
-├── projects/
-│   └── Artist - Song Title/
-│       ├── project.json
-│       ├── original.mp3
-│       └── stems/
-│           ├── drums.wav
-│           ├── bass.wav
-│           ├── other.wav
-│           └── vocals.wav
-├── settings.json
-└── oss.db
+OSS/ (next to OSS.exe)
+└── data/
+    ├── projects/
+    │   └── Artist - Song Title/
+    │       ├── project.json
+    │       ├── original.mp3
+    │       └── stems/
+    │           ├── drums.wav
+    │           ├── bass.wav
+    │           ├── other.wav
+    │           └── vocals.wav
+    ├── settings.json
+    └── oss.db
 ```
 
 ---

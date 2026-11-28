@@ -29,14 +29,14 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build portable OSS.exe
+      - name: Build portable OSS zip
         run: npm run dist:exe
 
       - name: Generate SHA256 checksum
         shell: pwsh
         run: |
-          $hash = (Get-FileHash -Path "release\OSS.exe" -Algorithm SHA256).Hash.ToLower()
-          "$hash  OSS.exe" | Out-File -FilePath "release\SHA256SUMS.txt" -Encoding utf8
+          $hash = (Get-FileHash -Path "release\OSS-win-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  OSS-win-x64.zip" | Out-File -FilePath "release\SHA256SUMS.txt" -Encoding utf8
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -45,7 +45,8 @@ jobs:
           body: |
             ## OSS — Osiris Stem Separation (Portable Windows x64)
 
-            Download **`OSS.exe`** below and run it directly — no installation required.
+            Download **`OSS-win-x64.zip`**, extract it anywhere, and run **`OSS.exe`**.
+            All projects, separated stems, settings, and the database are stored in a `data/` folder right next to `OSS.exe`.
 
             ### Prerequisites
             OSS uses your local Python environment for Demucs AI stem separation:
@@ -57,8 +58,8 @@ jobs:
               ```
 
             ### Windows SmartScreen Note
-            `OSS.exe` is currently unsigned, so Windows SmartScreen may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**, or verify the binary against `SHA256SUMS.txt` (built directly from source in this workflow).
+            `OSS.exe` is currently unsigned, so Windows SmartScreen may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**, or verify the archive against `SHA256SUMS.txt` (built directly from source in this workflow).
           files: |
-            release/OSS.exe
+            release/OSS-win-x64.zip
             release/SHA256SUMS.txt
 

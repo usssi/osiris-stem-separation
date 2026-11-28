@@ -1,3 +1,4 @@
+import { app } from 'electron'
 import path from 'path'
 import os from 'os'
 import fs from 'fs'
@@ -10,6 +11,10 @@ export interface AppSettings {
 }
 
 export function documents(): string {
+  if (app.isPackaged) {
+    // Store all projects, database, and settings in a "data" folder next to OSS.exe
+    return path.join(path.dirname(app.getPath('exe')), 'data')
+  }
   return path.join(os.homedir(), 'Documents', 'OSS')
 }
 

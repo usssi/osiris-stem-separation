@@ -8,7 +8,7 @@
     "dev:vite": "vite",
     "dev:electron": "wait-on tcp:5173 && cross-env NODE_ENV=development electron .",
     "build": "vite build && tsc -p tsconfig.electron.json",
-    "dist:exe": "npm run build && electron-builder --win portable",
+    "dist:exe": "npm run build && electron-builder --win zip",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit"
   },
@@ -37,14 +37,12 @@
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "zip",
           "arch": ["x64"]
         }
       ],
+      "artifactName": "OSS-win-x64.zip",
       "signAndEditExecutable": false
-    },
-    "portable": {
-      "artifactName": "OSS.exe"
     }
   },
   "keywords": [
