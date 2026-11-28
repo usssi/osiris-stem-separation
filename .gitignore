@@ -1,0 +1,38 @@
+node_modules/
+dist/
+dist-electron/
+out/
+.vite/
+release/
+OSS.exe
+
+# Logs
+*.log
+electron-out.log
+electron-err.log
+
+# Planning docs (internal)
+OSS-plan.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.env
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vs/
+.vscode/
+*.suo
+*.user
+
+# App data (user-specific) — lives in ~/Documents/OSS/
