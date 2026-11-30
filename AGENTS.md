@@ -85,3 +85,12 @@ This file preserves key architectural decisions, user preferences, and planned f
 - Replace remaining text `✕` close buttons with clean SVG icons (per no-emoji rule).
 - Sidebar project delete: red `X` SVG icon on hover (not emoji/text).
 
+### Modular Multi-Model Stem-Separation Pipeline (Research & Design)
+- **Goal**: Investigate and design a modular stem-separation pipeline that routes each stem or cleanup task to specialized models (e.g., **BS-RoFormer** / **Mel-Band RoFormer** for vocals or dereverb, **SCNet** or **HTDemucs** for drums, bass, and multi-track splits) with optional preprocessing and portable runtime export rather than relying on a single fixed model.
+- Also evaluate newer, more advanced, or faster optional models (e.g. via `audio-separator` / ONNX / PyTorch) that can run locally on consumer GPUs (RTX 4060) or CPU.
+
+### VST3 Plugin (DAW Integration)
+- **Goal**: Convert/package OSS as a `.vst3` plugin usable directly inside any DAW (Ableton, FL Studio, Reaper, etc.).
+- **Notes**: Likely requires a C++ / JUCE (or Rust `nih-plug`) VST3 host/UI wrapper communicating with the local separation engine (or embedded ONNX/LibTorch runtime) for offline/drag-out stem processing inside the DAW.
+
+
