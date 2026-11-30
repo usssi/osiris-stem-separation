@@ -35,4 +35,5 @@ Thumbs.db
 *.suo
 *.user
 
-# App data (user-specific) — lives in ~/Documents/OSS/
+# App data (user-specific) - lives next to OSS.exe in data/
+data/
