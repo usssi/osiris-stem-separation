@@ -29,6 +29,9 @@ class SeparateRequest(BaseModel):
     output_folder: str
     model: str = "htdemucs_ft"
     prefer_gpu: bool = True
+    audio_format: str = "wav"
+    wav_depth: int = 24
+    mp3_bitrate: int = 320
     title: str = ""
     artist: str = ""
 
@@ -86,18 +89,22 @@ async def _run_job(job_id: str, req: SeparateRequest, queue: asyncio.Queue):
         jobs[job_id]["status"] = "processing"
         _emit(job_id, queue, {"type": "progress", "value": 2})
 
-        stems: List[Dict[str, str]] = await run_separation(
+        # Run stem separation and BPM/key metadata analysis concurrently
+        sep_task = run_separation(
             source_path=req.source_path,
             output_folder=req.output_folder,
             model=req.model,
             prefer_gpu=req.prefer_gpu,
+            audio_format=req.audio_format,
+            wav_depth=req.wav_depth,
+            mp3_bitrate=req.mp3_bitrate,
             progress_callback=lambda pct: _emit(
                 job_id, queue, {"type": "progress", "value": pct}
             ),
         )
+        meta_task = asyncio.to_thread(analyze_audio, req.source_path)
 
-        # Analyze metadata after separation
-        bpm, key = await asyncio.to_thread(analyze_audio, req.source_path)
+        stems, (bpm, key) = await asyncio.gather(sep_task, meta_task)
 
         jobs[job_id]["status"] = "complete"
         _emit(

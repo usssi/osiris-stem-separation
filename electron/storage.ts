@@ -6,8 +6,21 @@ import fs from 'fs'
 export interface AppSettings {
   defaultModel: 'htdemucs_ft' | 'htdemucs_6s' | 'htdemucs'
   preferGpu: boolean
+  audioFormat: 'wav' | 'mp3'
+  wavDepth: 16 | 24 | 32
+  mp3Bitrate: 192 | 256 | 320
   theme: 'dark'
   sidebarWidth: number
+}
+
+const DEFAULT_SETTINGS: AppSettings = {
+  defaultModel: 'htdemucs_ft',
+  preferGpu: true,
+  audioFormat: 'wav',
+  wavDepth: 24,
+  mp3Bitrate: 320,
+  theme: 'dark',
+  sidebarWidth: 230,
 }
 
 export function documents(): string {
@@ -39,13 +52,7 @@ export function initOssFolder() {
 
   const sPath = settingsPath()
   if (!fs.existsSync(sPath)) {
-    const defaults: AppSettings = {
-      defaultModel: 'htdemucs_ft',
-      preferGpu: true,
-      theme: 'dark',
-      sidebarWidth: 230,
-    }
-    fs.writeFileSync(sPath, JSON.stringify(defaults, null, 2), 'utf-8')
+    fs.writeFileSync(sPath, JSON.stringify(DEFAULT_SETTINGS, null, 2), 'utf-8')
     console.log('[OSS] Created default settings.json')
   }
 }
@@ -53,9 +60,9 @@ export function initOssFolder() {
 export function readSettings(): AppSettings {
   try {
     const raw = fs.readFileSync(settingsPath(), 'utf-8')
-    return JSON.parse(raw) as AppSettings
+    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<AppSettings>) }
   } catch {
-    return { defaultModel: 'htdemucs_ft', preferGpu: true, theme: 'dark', sidebarWidth: 230 }
+    return { ...DEFAULT_SETTINGS }
   }
 }
 
@@ -140,14 +147,16 @@ export function buildExportFilename(
   artist: string,
   stemName: string,
   bpm: number | null,
-  key: string | null
+  key: string | null,
+  ext = '.wav'
 ): string {
   const songLabel = artist.trim() ? `${artist.trim()} - ${title.trim()}` : title.trim() || 'Untitled'
   const bpmPart = bpm ? `${Math.round(bpm)}bpm` : null
   const keyPart = key?.trim() ? key.trim().replace(/\s+/g, '') : null
   const raw = [songLabel, stemName, bpmPart, keyPart].filter(Boolean).join(' - ')
   const safe = raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()
-  return `${safe}.wav`
+  const cleanExt = ext.startsWith('.') ? ext : `.${ext}`
+  return `${safe}${cleanExt}`
 }
 
 export function exportStemsToFolder(params: {
@@ -165,12 +174,14 @@ export function exportStemsToFolder(params: {
   const exportedPaths: string[] = []
   for (const stem of params.stems) {
     if (!fs.existsSync(stem.filePath)) continue
+    const ext = path.extname(stem.filePath).toLowerCase() || '.wav'
     const filename = buildExportFilename(
       params.title,
       params.artist,
       stem.name,
       params.bpm,
-      params.key
+      params.key,
+      ext
     )
     const destPath = path.join(params.destDir, filename)
     fs.copyFileSync(stem.filePath, destPath)

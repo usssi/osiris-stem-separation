@@ -22,6 +22,9 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>({
     defaultModel: 'htdemucs_ft',
     preferGpu: true,
+    audioFormat: 'wav',
+    wavDepth: 24,
+    mp3Bitrate: 320,
     theme: 'dark',
     sidebarWidth: 240,
   })
@@ -84,6 +87,9 @@ export default function App() {
           output_folder: target.folderPath,
           model,
           prefer_gpu: settings.preferGpu,
+          audio_format: settings.audioFormat ?? 'wav',
+          wav_depth: settings.wavDepth ?? 24,
+          mp3_bitrate: settings.mp3Bitrate ?? 320,
           title: target.title,
           artist: target.artist,
         })
@@ -120,7 +126,7 @@ export default function App() {
         updateProjectLocal(projectId, { status: 'error', errorMsg: message })
       }
     },
-    [settings.preferGpu, updateProjectLocal]
+    [settings.audioFormat, settings.mp3Bitrate, settings.preferGpu, settings.wavDepth, updateProjectLocal]
   )
 
   // Actually import files with their chosen models (called after modal confirm or single file)
@@ -147,15 +153,14 @@ export default function App() {
       const valid = filePaths.filter(isSupportedAudio)
       if (valid.length === 0) return
       if (valid.length === 1) {
-        // Single file — import immediately with default model, then auto-separate
-        const created = await doImportFiles([{ path: valid[0], model: settings.defaultModel }])
-        for (const proj of created) await separateProject(proj)
+        // Single file — import in pending state so user can choose model in MainArea
+        await doImportFiles([{ path: valid[0], model: settings.defaultModel }])
       } else {
         // Multiple files — open batch import modal (separation triggered after confirm)
         setBatchImportFiles(valid)
       }
     },
-    [doImportFiles, separateProject, settings.defaultModel]
+    [doImportFiles, settings.defaultModel]
   )
 
   const handleBatchImportConfirm = useCallback(

@@ -436,7 +436,22 @@ function PendingState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-5">
-      <div className="text-5xl opacity-20">🎵</div>
+      <svg
+        width="44"
+        height="44"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="opacity-25"
+        style={{ color: '#f0f0f0' }}
+      >
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
       <div className="text-center">
         <p className="text-sm font-medium" style={{ color: '#f0f0f0' }}>
           Choose separation model

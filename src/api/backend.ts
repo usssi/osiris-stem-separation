@@ -1,4 +1,4 @@
-import { StemModel, StemName, SystemHealth } from '../types'
+import { AudioFormat, Mp3Bitrate, StemModel, StemName, SystemHealth, WavDepth } from '../types'
 
 const BASE_HTTP = 'http://127.0.0.1:8765'
 const BASE_WS = 'ws://127.0.0.1:8765'
@@ -19,6 +19,9 @@ export interface SeparatePayload {
   output_folder: string
   model: StemModel
   prefer_gpu: boolean
+  audio_format: AudioFormat
+  wav_depth: WavDepth
+  mp3_bitrate: Mp3Bitrate
   title: string
   artist: string
 }

@@ -1,4 +1,4 @@
-import { AppSettings, MODEL_OPTIONS, StemModel, SystemHealth } from '../types'
+import { AppSettings, AudioFormat, MODEL_OPTIONS, Mp3Bitrate, StemModel, SystemHealth, WavDepth } from '../types'
 
 interface SettingsModalProps {
   settings: AppSettings
@@ -66,6 +66,90 @@ export default function SettingsModal({
           </select>
         </div>
 
+        {/* Stem Output Format */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-xs font-medium" style={{ color: '#d1d5db' }}>
+                Stem Output Format
+              </div>
+              <div className="text-[11px] mt-0.5" style={{ color: '#6b6b6b' }}>
+                {settings.audioFormat === 'mp3'
+                  ? 'Smaller files, fast to save'
+                  : 'Lossless uncompressed audio'}
+              </div>
+            </div>
+            <div className="flex rounded overflow-hidden" style={{ border: '1px solid #2a2a2a' }}>
+              {(['wav', 'mp3'] as AudioFormat[]).map((fmt) => {
+                const active = (settings.audioFormat ?? 'wav') === fmt
+                return (
+                  <button
+                    key={fmt}
+                    onClick={() => update({ audioFormat: fmt })}
+                    className="px-3 py-1 text-xs font-medium uppercase transition-colors"
+                    style={{
+                      background: active ? '#3b82f6' : '#0f0f0f',
+                      color: active ? '#fff' : '#9ca3af',
+                    }}
+                  >
+                    {fmt}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {(settings.audioFormat ?? 'wav') === 'wav' ? (
+            <div className="flex items-center justify-between gap-4 pt-1">
+              <span className="text-[11px]" style={{ color: '#9ca3af' }}>
+                WAV Bit Depth
+              </span>
+              <div className="flex rounded overflow-hidden" style={{ border: '1px solid #2a2a2a' }}>
+                {([16, 24, 32] as WavDepth[]).map((depth) => {
+                  const active = (settings.wavDepth ?? 24) === depth
+                  return (
+                    <button
+                      key={depth}
+                      onClick={() => update({ wavDepth: depth })}
+                      className="px-2.5 py-1 text-[11px] font-medium transition-colors"
+                      style={{
+                        background: active ? '#3b82f6' : '#0f0f0f',
+                        color: active ? '#fff' : '#9ca3af',
+                      }}
+                    >
+                      {depth === 32 ? '32-bit float' : `${depth}-bit`}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-4 pt-1">
+              <span className="text-[11px]" style={{ color: '#9ca3af' }}>
+                MP3 Bitrate
+              </span>
+              <div className="flex rounded overflow-hidden" style={{ border: '1px solid #2a2a2a' }}>
+                {([192, 256, 320] as Mp3Bitrate[]).map((br) => {
+                  const active = (settings.mp3Bitrate ?? 320) === br
+                  return (
+                    <button
+                      key={br}
+                      onClick={() => update({ mp3Bitrate: br })}
+                      className="px-2.5 py-1 text-[11px] font-medium transition-colors"
+                      style={{
+                        background: active ? '#3b82f6' : '#0f0f0f',
+                        color: active ? '#fff' : '#9ca3af',
+                      }}
+                    >
+                      {br} kbps
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Hardware / GPU Preference */}
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -123,7 +207,7 @@ export default function SettingsModal({
           </div>
           <div className="flex justify-between gap-2">
             <span>OSS — Osiris Stem Separation</span>
-            <span style={{ color: '#9ca3af' }}>v0.1.0 · MIT</span>
+            <span style={{ color: '#9ca3af' }}>v0.2.0 · MIT</span>
           </div>
           <div className="flex justify-between gap-2">
             <span>Credits</span>

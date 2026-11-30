@@ -6,14 +6,16 @@ interface ExportModalProps {
   onClose: () => void
 }
 
-function previewFilename(project: Project, stemName: string): string {
+function previewFilename(project: Project, stemName: string, filePath: string): string {
   const songLabel = project.artist.trim()
     ? `${project.artist.trim()} - ${project.title.trim()}`
     : project.title.trim() || 'Untitled'
   const bpmPart = project.bpm ? `${Math.round(project.bpm)}bpm` : null
   const keyPart = project.key?.trim() ? project.key.trim().replace(/\s+/g, '') : null
   const raw = [songLabel, stemName, bpmPart, keyPart].filter(Boolean).join(' - ')
-  return `${raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()}.wav`
+  const extMatch = filePath.match(/\.[a-z0-9]+$/i)
+  const ext = extMatch ? extMatch[0].toLowerCase() : '.wav'
+  return `${raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()}${ext}`
 }
 
 function buildSubfolderName(project: Project): string {
@@ -124,7 +126,7 @@ export default function ExportModal({ project, onClose }: ExportModalProps) {
                   style={{ background: STEM_COLORS[stem.name] ?? '#3b82f6' }}
                 />
                 <span className="text-xs truncate" style={{ color: '#f0f0f0' }}>
-                  {previewFilename(project, stem.name)}
+                  {previewFilename(project, stem.name, stem.filePath)}
                 </span>
               </label>
             )

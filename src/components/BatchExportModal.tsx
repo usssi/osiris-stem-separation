@@ -16,14 +16,16 @@ function buildFolderName(project: Project): string {
   return parts.join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()
 }
 
-function buildFilename(project: Project, stemName: string): string {
+function buildFilename(project: Project, stemName: string, filePath: string): string {
   const song = project.artist.trim()
     ? `${project.artist.trim()} - ${project.title.trim()}`
     : project.title.trim() || 'Untitled'
   const bpmPart = project.bpm ? `${Math.round(project.bpm)}bpm` : null
   const keyPart = project.key?.trim() ? project.key.trim().replace(/\s+/g, '') : null
   const raw = [song, stemName, bpmPart, keyPart].filter(Boolean).join(' - ')
-  return `${raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()}.wav`
+  const extMatch = filePath.match(/\.[a-z0-9]+$/i)
+  const ext = extMatch ? extMatch[0].toLowerCase() : '.wav'
+  return `${raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()}${ext}`
 }
 
 export default function BatchExportModal({ projects, onClose }: BatchExportModalProps) {
@@ -263,7 +265,7 @@ export default function BatchExportModal({ projects, onClose }: BatchExportModal
                               style={{ background: STEM_COLORS[stem.name] ?? '#3b82f6' }}
                             />
                             <span className="text-[11px] truncate flex-1" style={{ color: '#c0c0c0' }}>
-                              {buildFilename(project, stem.name)}
+                              {buildFilename(project, stem.name, stem.filePath)}
                             </span>
                           </label>
                         )

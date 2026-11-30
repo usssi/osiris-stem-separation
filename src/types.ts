@@ -1,5 +1,8 @@
 export type ProjectStatus = 'pending' | 'processing' | 'ready' | 'error'
 export type StemModel = 'htdemucs_ft' | 'htdemucs_6s' | 'htdemucs'
+export type AudioFormat = 'wav' | 'mp3'
+export type WavDepth = 16 | 24 | 32
+export type Mp3Bitrate = 192 | 256 | 320
 export type StemName =
   | 'drums'
   | 'bass'
@@ -36,6 +39,9 @@ export interface Project {
 export interface AppSettings {
   defaultModel: StemModel
   preferGpu: boolean
+  audioFormat: AudioFormat
+  wavDepth: WavDepth
+  mp3Bitrate: Mp3Bitrate
   theme: 'dark'
   sidebarWidth: number
 }
