@@ -11,7 +11,7 @@ This file preserves key architectural decisions, user preferences, and planned f
 - **No Emojis**: Never use emojis in `README.md`, release notes, or UI; use clean SVG icons instead (e.g., SVG gear icon for Settings, red `X` on hover for project delete). The `PendingState` in `MainArea.tsx` uses a clean music SVG icon (not an emoji).
 - **README Style**: Short, minimal, prioritizing the `OSS-win-x64.zip` release download.
 - **Settings Credits**: Display `ussi.dev` link under the license and version in `src/components/SettingsModal.tsx`.
-- **Current Version**: `v0.2.0` (tagged and released on GitHub).
+- **Current Version**: `v0.3.0` (tagged and released on GitHub).
 
 ---
 
@@ -70,17 +70,13 @@ This file preserves key architectural decisions, user preferences, and planned f
 | v0.2.0 | Configurable audio output format: WAV 16/24/32-bit or MP3 192/256/320 kbps |
 | v0.2.0 | App icon (`build/icon.ico`) integrated into electron-builder |
 | v0.2.0 | `AGENTS.md` added to repo for session memory |
+| v0.3.0 | Native stem drag-and-drop from `StemRow.tsx` to DAW/Desktop/Explorer via `webContents.startDrag` |
+| v0.3.0 | Full export nomenclature & read-only metadata header in `MainArea.tsx` |
+| v0.3.0 | Cleaned `.gitignore` encoding and `data/` exclusion |
 
 ---
 
 ## Planned Features (Future Reference)
-
-### Native Drag-and-Drop Out from Stem Viewing Panel
-- **Goal**: Allow clicking and dragging a stem from the stem viewing panel (`src/components/StemRow.tsx` inside `src/components/MainArea.tsx`) and dropping it directly onto any external target — Desktop, Windows Explorer folder, or directly into a DAW (e.g., Ableton, FL Studio, Reaper) — to copy the stem file there.
-- **Implementation Notes**:
-  - Use Electron's native `webContents.startDrag({ file, icon })` in `electron/main.ts`, exposed via an IPC handler in `electron/preload.ts` (e.g., `startStemDrag(filePath: string)`).
-  - Trigger `e.preventDefault()` + `window.electronAPI.startStemDrag(stem.filePath)` on `onDragStart` from a dedicated drag handle or stem label/header in `StemRow.tsx` (`draggable={true}`), keeping the WaveSurfer waveform area free for scrubbing/seeking interactions.
-  - Works for both `.wav` and `.mp3` stem files.
 
 ### Progress Bar Smoothness
 - Demucs `callback` fires per segment end. Progress is mapped `10% → 90%` during inference. If a song is very short or uses few segments, the bar may jump rather than animate smoothly. Future improvement: interpolate or add a time-based animation between reported segments.

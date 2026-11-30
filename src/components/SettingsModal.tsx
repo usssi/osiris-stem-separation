@@ -207,7 +207,7 @@ export default function SettingsModal({
           </div>
           <div className="flex justify-between gap-2">
             <span>OSS — Osiris Stem Separation</span>
-            <span style={{ color: '#9ca3af' }}>v0.2.0 · MIT</span>
+            <span style={{ color: '#9ca3af' }}>v0.3.0 · MIT</span>
           </div>
           <div className="flex justify-between gap-2">
             <span>Credits</span>
