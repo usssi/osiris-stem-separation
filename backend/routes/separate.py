@@ -6,7 +6,9 @@ WS   /ws/progress/{job_id} — streams progress back to the UI
 
 import asyncio
 import os
+import re
 import uuid
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
@@ -105,6 +107,29 @@ async def _run_job(job_id: str, req: SeparateRequest, queue: asyncio.Queue):
         meta_task = asyncio.to_thread(analyze_audio, req.source_path)
 
         stems, (bpm, key) = await asyncio.gather(sep_task, meta_task)
+
+        # Rename saved stem files to match the export nomenclature:
+        # (Artist - Title) - (stem) - (bpm) - (key).ext
+        title = req.title.strip()
+        artist = req.artist.strip()
+        song_label = f"{artist} - {title}" if artist else (title or "Untitled")
+        bpm_part = f"{round(bpm)}bpm" if bpm else None
+        key_part = key.strip().replace(" ", "") if key and key.strip() else None
+
+        for stem in stems:
+            old_path = Path(stem["filePath"])
+            if not old_path.exists():
+                continue
+            parts = [p for p in (song_label, stem["name"], bpm_part, key_part) if p]
+            raw_name = " - ".join(parts)
+            safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", raw_name)
+            safe_name = re.sub(r"\s+", " ", safe_name).strip() or stem["name"]
+            new_path = old_path.with_name(f"{safe_name}{old_path.suffix}")
+            if new_path != old_path:
+                if new_path.exists():
+                    new_path.unlink()
+                old_path.rename(new_path)
+                stem["filePath"] = str(new_path)
 
         jobs[job_id]["status"] = "complete"
         _emit(

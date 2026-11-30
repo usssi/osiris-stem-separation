@@ -27,6 +27,11 @@ const ossApi = {
   saveSettings: (settings: Record<string, unknown>) =>
     ipcRenderer.invoke('settings:save', settings),
 
+  // Native drag-and-drop out (Desktop / Explorer / DAW)
+  startStemDrag: (filePath: string, colorHex?: string): void => {
+    ipcRenderer.sendSync('stem:startDrag', filePath, colorHex)
+  },
+
   // Export
   exportStems: (params: {
     destDir: string

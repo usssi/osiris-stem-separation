@@ -10,10 +10,6 @@ interface MainAreaProps {
   health: SystemHealth | null
   onSeparate: (projectId: string, modelOverride?: StemModel) => void
   onModelChange: (projectId: string, model: StemModel) => void
-  onUpdateMetadata: (
-    projectId: string,
-    patch: Partial<Pick<Project, 'title' | 'artist' | 'bpm' | 'key'>>
-  ) => void
 }
 
 interface MixerState {
@@ -27,7 +23,6 @@ export default function MainArea({
   health,
   onSeparate,
   onModelChange,
-  onUpdateMetadata,
 }: MainAreaProps) {
   const engineRef = useRef<StemEngine | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -38,8 +33,6 @@ export default function MainArea({
   const [masterVolume, setMasterVolume] = useState(1)
   const [mixer, setMixer] = useState<Record<string, MixerState>>({})
   const [exportOpen, setExportOpen] = useState(false)
-  const [editingField, setEditingField] = useState<'title' | 'artist' | 'bpm' | 'key' | null>(null)
-  const [draftValue, setDraftValue] = useState('')
 
   // Initialize StemEngine once
   useEffect(() => {
@@ -186,27 +179,6 @@ export default function MainArea({
 
   const anySolo = Object.values(mixer).some((m) => m.solo)
 
-  function startEdit(field: 'title' | 'artist' | 'bpm' | 'key', current: string) {
-    setEditingField(field)
-    setDraftValue(current)
-  }
-
-  function commitEdit() {
-    if (!project || !editingField) return
-    const val = draftValue.trim()
-    if (editingField === 'title' && val) {
-      onUpdateMetadata(project.id, { title: val })
-    } else if (editingField === 'artist') {
-      onUpdateMetadata(project.id, { artist: val })
-    } else if (editingField === 'bpm') {
-      const num = parseFloat(val)
-      onUpdateMetadata(project.id, { bpm: Number.isFinite(num) && num > 0 ? num : null })
-    } else if (editingField === 'key') {
-      onUpdateMetadata(project.id, { key: val || null })
-    }
-    setEditingField(null)
-  }
-
   return (
     <main className="flex-1 flex flex-col overflow-hidden" style={{ background: '#0f0f0f' }}>
       {/* Song header */}
@@ -216,50 +188,19 @@ export default function MainArea({
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 truncate">
-            {editingField === 'title' ? (
-              <input
-                autoFocus
-                value={draftValue}
-                onChange={(e) => setDraftValue(e.target.value)}
-                onBlur={commitEdit}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitEdit()
-                  if (e.key === 'Escape') setEditingField(null)
-                }}
-                className="no-drag text-sm font-semibold px-1.5 py-0.5 rounded bg-[#1a1a1a] text-[#f0f0f0] border border-[#3b82f6] outline-none"
-              />
-            ) : (
-              <span
-                onClick={() => startEdit('title', project.title)}
-                title="Click to edit title"
-                className="no-drag text-sm font-semibold truncate cursor-pointer hover:underline"
-                style={{ color: '#f0f0f0' }}
-              >
-                {project.title}
-              </span>
-            )}
+            <span
+              className="no-drag text-sm font-semibold truncate"
+              style={{ color: '#f0f0f0' }}
+            >
+              {project.title}
+            </span>
 
-            {editingField === 'artist' ? (
-              <input
-                autoFocus
-                value={draftValue}
-                placeholder="Artist"
-                onChange={(e) => setDraftValue(e.target.value)}
-                onBlur={commitEdit}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitEdit()
-                  if (e.key === 'Escape') setEditingField(null)
-                }}
-                className="no-drag text-xs px-1.5 py-0.5 rounded bg-[#1a1a1a] text-[#f0f0f0] border border-[#3b82f6] outline-none w-36"
-              />
-            ) : (
+            {project.artist && (
               <span
-                onClick={() => startEdit('artist', project.artist)}
-                title="Click to edit artist"
-                className="no-drag text-xs truncate cursor-pointer hover:underline"
+                className="no-drag text-xs truncate"
                 style={{ color: '#6b6b6b' }}
               >
-                {project.artist || '+ Artist'}
+                {project.artist}
               </span>
             )}
           </div>
@@ -277,52 +218,22 @@ export default function MainArea({
             </span>
           )}
 
-          {editingField === 'bpm' ? (
-            <input
-              autoFocus
-              value={draftValue}
-              placeholder="120"
-              onChange={(e) => setDraftValue(e.target.value)}
-              onBlur={commitEdit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitEdit()
-                if (e.key === 'Escape') setEditingField(null)
-              }}
-              className="text-xs px-2 py-0.5 rounded bg-[#1a1a1a] text-[#f0f0f0] border border-[#3b82f6] outline-none w-16"
-            />
-          ) : (
-            <button
-              onClick={() => startEdit('bpm', project.bpm ? String(Math.round(project.bpm)) : '')}
-              title="Click to edit BPM"
-              className="text-xs px-2 py-0.5 rounded hover:border-[#3b82f6]"
-              style={{ background: '#1a1a1a', color: project.bpm ? '#d1d5db' : '#6b6b6b', border: '1px solid #2a2a2a' }}
+          {project.bpm && (
+            <span
+              className="text-xs px-2 py-0.5 rounded"
+              style={{ background: '#1a1a1a', color: '#d1d5db', border: '1px solid #2a2a2a' }}
             >
-              {project.bpm ? `${Math.round(project.bpm)} BPM` : 'BPM —'}
-            </button>
+              {Math.round(project.bpm)} BPM
+            </span>
           )}
 
-          {editingField === 'key' ? (
-            <input
-              autoFocus
-              value={draftValue}
-              placeholder="Am"
-              onChange={(e) => setDraftValue(e.target.value)}
-              onBlur={commitEdit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitEdit()
-                if (e.key === 'Escape') setEditingField(null)
-              }}
-              className="text-xs px-2 py-0.5 rounded bg-[#1a1a1a] text-[#f0f0f0] border border-[#3b82f6] outline-none w-16"
-            />
-          ) : (
-            <button
-              onClick={() => startEdit('key', project.key ?? '')}
-              title="Click to edit Key"
-              className="text-xs px-2 py-0.5 rounded hover:border-[#3b82f6]"
-              style={{ background: '#1a1a1a', color: project.key ? '#d1d5db' : '#6b6b6b', border: '1px solid #2a2a2a' }}
+          {project.key && (
+            <span
+              className="text-xs px-2 py-0.5 rounded"
+              style={{ background: '#1a1a1a', color: '#d1d5db', border: '1px solid #2a2a2a' }}
             >
-              {project.key ?? 'Key —'}
-            </button>
+              {project.key}
+            </span>
           )}
 
           <span

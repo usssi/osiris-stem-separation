@@ -33,7 +33,9 @@ Built by [ussi](https://ussi.dev)
 
 - **Local AI Separation**: 4-stem (`htdemucs_ft`), 6-stem (`htdemucs_6s` with guitar & piano), and 2-stem (`htdemucs` vocals/instrumental) via Demucs, with CUDA GPU acceleration and CPU fallback.
 - **Multi-Track Player**: Sample-accurate Web Audio API playback, per-stem colored WaveSurfer.js waveforms, Mute (`M`), Solo (`S`), per-stem & master volume, scrubber, and `Space` play/pause.
-- **BPM & Key Detection**: Automatic analysis via `librosa`, with inline click-to-edit metadata.
+- **BPM & Key Detection**: Automatic analysis via `librosa`, displayed as read-only pills in the song header.
+- **Native Stem Drag-and-Drop**: Drag any stem directly from OSS onto your Desktop, Windows Explorer, or DAW (FL Studio, Ableton, Reaper). The file lands with its full export name (`Artist - Song - stem - BPM - Key.wav`).
+- **Full Export Nomenclature**: Stems are saved and named as `Artist - Song - stem - BPM - Key.wav` immediately after separation.
 - **Batch Import & Export**: Queue multiple songs with shared or per-song models; export individual or batched projects into `Artist - Title - Stems - BPM - Key/` folders.
 
 ---

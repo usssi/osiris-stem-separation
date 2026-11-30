@@ -35,6 +35,21 @@ export default function App() {
   const [isDragging, setIsDragging] = useState(false)
   const unsubscribesRef = useRef<Map<string, () => void>>(new Map())
 
+  // Dismiss drop overlay on Escape or window blur so it can never get stuck
+  useEffect(() => {
+    if (!isDragging) return
+    const dismiss = () => setIsDragging(false)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismiss()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('blur', dismiss)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('blur', dismiss)
+    }
+  }, [isDragging])
+
   // Load initial projects, settings, and poll sidecar health until ready
   useEffect(() => {
     if (!window.ossApi) return
@@ -201,17 +216,6 @@ export default function App() {
     [updateProjectLocal]
   )
 
-  const handleUpdateMetadata = useCallback(
-    async (
-      projectId: string,
-      patch: Partial<Pick<Project, 'title' | 'artist' | 'bpm' | 'key'>>
-    ) => {
-      updateProjectLocal(projectId, patch)
-      await window.ossApi?.updateProject(projectId, patch)
-    },
-    [updateProjectLocal]
-  )
-
   const handleDeleteProject = useCallback(
     async (projectId: string, deleteFiles: boolean) => {
       unsubscribesRef.current.get(projectId)?.()
@@ -264,11 +268,15 @@ export default function App() {
       className="relative flex h-full w-full overflow-hidden"
       style={{ background: '#0f0f0f' }}
       onDragOver={(e) => {
+        if ((window as { __ossStemDragging?: boolean }).__ossStemDragging) return
+        if (!e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
         setIsDragging(true)
       }}
       onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setIsDragging(false)
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsDragging(false)
+        }
       }}
       onDrop={handleDrop}
     >
@@ -289,12 +297,12 @@ export default function App() {
         health={health}
         onSeparate={handleSeparate}
         onModelChange={handleModelChange}
-        onUpdateMetadata={handleUpdateMetadata}
       />
 
       {isDragging && (
         <div
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center pointer-events-none"
+          onClick={() => setIsDragging(false)}
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center"
           style={{
             background: 'rgba(15, 15, 15, 0.85)',
             border: '2px dashed #3b82f6',

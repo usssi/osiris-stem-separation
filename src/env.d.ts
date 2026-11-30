@@ -37,6 +37,7 @@ declare global {
         key: string | null
         stems: { name: string; filePath: string }[]
       }) => Promise<string[]>
+      startStemDrag: (filePath: string, colorHex?: string) => void
     }
   }
 }

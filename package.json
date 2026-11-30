@@ -1,6 +1,6 @@
 {
   "name": "oss",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Osiris Stem Separation — open-source, locally-run stem separator",
   "main": "dist-electron/main.js",
   "scripts": {

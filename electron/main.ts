@@ -1,5 +1,6 @@
-import { app, BrowserWindow, ipcMain, dialog, protocol, net, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, protocol, net, shell, nativeImage } from 'electron'
 import path from 'path'
+import fs from 'fs'
 import crypto from 'crypto'
 import { pathToFileURL } from 'url'
 import { spawnPythonSidecar, killPythonSidecar } from './python'
@@ -201,6 +202,86 @@ ipcMain.handle('projects:delete', (_event, id: string, deleteFiles: boolean) => 
 ipcMain.handle('settings:get', () => readSettings())
 ipcMain.handle('settings:save', (_event, settings: AppSettings) => {
   writeSettings(settings)
+})
+
+function createStemDragIcon(colorHex = '#3b82f6'): Electron.NativeImage {
+  const size = 40
+  const buf = Buffer.alloc(size * size * 4)
+
+  const clean = colorHex.replace('#', '')
+  const rAccent = parseInt(clean.slice(0, 2), 16) || 0x3b
+  const gAccent = parseInt(clean.slice(2, 4), 16) || 0x82
+  const bAccent = parseInt(clean.slice(4, 6), 16) || 0xf6
+
+  const setPx = (x: number, y: number, r: number, g: number, b: number, a: number) => {
+    if (x < 0 || x >= size || y < 0 || y >= size) return
+    const i = (y * size + x) * 4
+    buf[i] = b
+    buf[i + 1] = g
+    buf[i + 2] = r
+    buf[i + 3] = a
+  }
+
+  // Rounded dark card with subtle accent border + stem color dot + mini waveform bars
+  const radius = 8
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = Math.max(radius - x, 0, x - (size - 1 - radius))
+      const dy = Math.max(radius - y, 0, y - (size - 1 - radius))
+      const dist = Math.hypot(dx, dy)
+      if (dist > radius) continue
+
+      const isBorder = x <= 1 || x >= size - 2 || y <= 1 || y >= size - 2 || dist > radius - 1.5
+      if (isBorder) {
+        setPx(x, y, rAccent, gAccent, bAccent, 240)
+      } else {
+        setPx(x, y, 26, 26, 26, 235)
+      }
+    }
+  }
+
+  // Colored dot on the left
+  for (let y = 14; y <= 26; y++) {
+    for (let x = 8; x <= 16; x++) {
+      if (Math.hypot(x - 12, y - 20) <= 3.5) {
+        setPx(x, y, rAccent, gAccent, bAccent, 255)
+      }
+    }
+  }
+
+  // Mini waveform bars on the right
+  const bars = [10, 18, 14, 22, 12]
+  bars.forEach((h, idx) => {
+    const bx = 20 + idx * 3
+    const top = Math.floor((size - h) / 2)
+    for (let y = top; y < top + h; y++) {
+      setPx(bx, y, 240, 240, 240, 235)
+      setPx(bx + 1, y, 240, 240, 240, 235)
+    }
+  })
+
+  return nativeImage.createFromBitmap(buf, { width: size, height: size })
+}
+
+// Native stem drag-and-drop to desktop / explorer / DAW
+// Synchronous IPC so Windows DoDragDrop starts while the mouse button is still held down
+ipcMain.on('stem:startDrag', (event, filePath: string, colorHex?: string) => {
+  try {
+    const resolved = path.resolve(filePath)
+    const allowedRoot = path.resolve(documents())
+    if (!resolved.startsWith(allowedRoot + path.sep) || !fs.existsSync(resolved)) {
+      event.returnValue = false
+      return
+    }
+
+    event.sender.startDrag({
+      file: resolved,
+      icon: createStemDragIcon(colorHex),
+    })
+    event.returnValue = true
+  } catch {
+    event.returnValue = false
+  }
 })
 
 // Export stems
