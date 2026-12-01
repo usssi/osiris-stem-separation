@@ -13,7 +13,7 @@ Built by [ussi](https://ussi.dev)
 **[Download `OSS-win-x64.zip` (Latest Release)](https://github.com/usssi/osiris-stem-separation/releases/latest)**
 
 1. Extract `OSS-win-x64.zip` anywhere.
-2. Install Python prerequisites (once per machine — **Python 3.10+** with the `py` launcher):
+2. Install Python prerequisites (once per machine — **Python 3.10 – 3.12** with the `py` launcher; Python 3.13+ is not supported by Demucs):
    ```bash
    # NVIDIA CUDA GPU (recommended)
    py -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
@@ -23,6 +23,7 @@ Built by [ussi](https://ussi.dev)
 
    py -m pip install demucs librosa soundfile fastapi uvicorn websockets
    ```
+   *(If you have multiple Python versions installed, target a compatible one explicitly, e.g. `py -3.12 -m pip ...`.)*
 3. Run `OSS.exe`.
    - If Windows SmartScreen warns about an unsigned app, click **More info → Run anyway**.
    - Projects, stems, settings, and the database are stored in `data/` next to `OSS.exe`.
@@ -42,7 +43,7 @@ Built by [ussi](https://ussi.dev)
 
 ## Build from Source
 
-Requires **Node.js 18+** and **Python 3.10+**.
+Requires **Node.js 18+** and **Python 3.10 – 3.12**.
 
 ```bash
 git clone https://github.com/usssi/osiris-stem-separation.git
